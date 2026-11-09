@@ -1,55 +1,43 @@
 <!doctype html>
 <html lang="id">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="PunySos membantu menganalisis URL, domain, dan penyamaran karakter untuk mendeteksi indikasi phishing.">
-  <title>PunySos &mdash; Analisis Phishing</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
-</head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PunySos - Pemeriksa Domain Punycode</title><link rel="stylesheet" href="styles.css?v=percent-1"><script src="app.js?v=percent-1" defer></script></head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="PunySos, halaman prediksi"><span class="brand-mark" aria-hidden="true">P</span><strong>PunySos</strong></a>
-    <div class="server-status" role="status"><span id="status-dot"></span><span id="server-label">Menghubungkan...</span></div>
-  </header>
-  <main id="predict">
-    <section class="hero" aria-labelledby="page-title">
-      <span class="eyebrow">KENALI TAUTANNYA, PAHAMI RISIKONYA</span>
-      <h1 id="page-title">PunySos<span>Periksa tautan sebelum melangkah.</span></h1>
-      <p>Analisis cerdas untuk mendeteksi ancaman phishing secara instan. Kenali pola URL mencurigakan dan penyamaran karakter dalam satu pemeriksaan.</p>
-      <div class="features"><span>Analisis URL &amp; domain</span><span>Deteksi penyamaran karakter</span><span>Pemeriksaan lokal</span></div>
-    </section>
-    <section class="panel" aria-labelledby="form-title">
-      <div class="panel-heading"><div><p class="eyebrow">MULAI PEMERIKSAAN</p><h2 id="form-title">Analisis tautan Anda</h2></div><span class="step">01 / ANALISIS</span></div>
-      <form id="predict-form">
-        <label for="url-input">URL atau domain</label>
-        <div class="search"><input id="url-input" name="url" type="text" inputmode="url" placeholder="https://contoh-domain.com/login" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="input-help" required><button class="primary" id="submit-button" type="submit">Analisis tautan</span></button></div>
-        <p id="input-help" class="input-help">Tempel tautan lengkap atau nama domain yang ingin diperiksa.</p>
-        <div class="examples"><span>Coba contoh:</span><button type="button" data-example="google.com">google.com</button><button type="button" data-example="xn--pple-43d.com">Domain penyamaran</button></div>
-      </form>
-      <p id="form-error" class="error hidden" role="alert"></p>
-      <p id="loading-status" class="loading hidden" role="status">Sedang memeriksa pola URL dan karakter domain...</p>
-      <div id="result-empty" class="empty"></span><p>Mulai analisis untuk melihat indikasi phishing<br>dan detail domain di sini.</p></div>
-      <div id="result" class="result hidden" aria-live="polite" aria-atomic="true">
-        <div class="verdict"><div><p class="eyebrow">HASIL ANALISIS</p><h2 id="prediction"></h2></div><div class="risk-score"><strong id="probability"></strong><span>Skor phishing sistem</span></div></div>
-        <div class="riskbar" aria-hidden="true"><div id="risk-fill"></div></div>
-        <div class="interpretation"><b>Ringkasan pemeriksaan</b><p id="interpretation"></p></div>
-        <div id="homograph-alert" class="alert hidden"><b>Penyamaran karakter terdeteksi</b><p id="homograph-reason"></p></div>
-        <dl class="detail-grid">
-          <div><dt>Nama host</dt><dd id="hostname"></dd></div><div><dt>Domain dalam bentuk Unicode</dt><dd id="decoded"></dd></div>
-          <div><dt>Penyamaran karakter (homograph)</dt><dd id="homograph"></dd></div><div><dt>Skrip Unicode</dt><dd id="unicode-scripts"></dd></div>
-          <div><dt>Indikator tautan</dt><dd id="url-indicators"></dd></div><div><dt>Model analisis</dt><dd id="active-model"></dd></div>
-        </dl>
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true">P</span>PunySos</a><div class="header-actions"><button id="open-help" class="secondary" type="button">Panduan</button></div></header>
+<main id="predict">
+<section class="hero"><p class="eyebrow">PUNYCODE &amp; PENYAMARAN DOMAIN</p><h1>Kenali domain yang menyamar.</h1><p>Periksa Punycode, karakter Unicode, dan indikasi phishing dalam satu analisis.</p></section>
+<div class="workspace">
+<section class="panel input-panel" aria-labelledby="form-title"><p class="eyebrow">01 / MASUKKAN TAUTAN</p><h2 id="form-title">Periksa domain atau URL</h2>
+<form id="predict-form"><label for="url-input">URL atau domain</label><div class="search"><input id="url-input" name="url" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://contoh.com" aria-describedby="input-help" required><button id="submit-button" class="primary" type="submit">Analisis tautan</button></div><p id="input-help" class="input-help">Mendukung domain xn--, Unicode, dan URL biasa.</p><div class="examples"><span>Coba:</span><button type="button" data-example="google.com">google.com</button><button type="button" data-example="xn--pple-43d.com">xn--pple-43d.com</button></div></form>
+<p id="form-error" class="error hidden" role="alert"></p>
+<div class="quick-guide"><b>Mirip di mata, berbeda alamat.</b><p>Huruf dari alfabet lain bisa menyerupai huruf Latin. Periksa bentuk Unicode untuk mengenali perbedaannya.</p><span>Punycode adalah format domain, bukan tanda bahaya otomatis.</span></div></section>
+<section class="panel output-panel" aria-label="Hasil pemeriksaan">
+<p id="loading-status" class="loading hidden" role="status">Memeriksa domain dan penyamaran karakter...</p>
+<div id="result-empty" class="empty"><span class="empty-icon" aria-hidden="true">?</span><h2>Hasil pemeriksaan</h2><p>Kesimpulan, skor kepercayaan, dan bentuk domain akan tampil di sini.</p></div>
+<div id="result" class="result hidden" aria-live="polite" aria-atomic="true">
+<div class="verdict"><div><p class="eyebrow">02 / KESIMPULAN PEMERIKSAAN</p><h2 id="prediction"></h2></div><div class="risk-score"><strong id="trust-score"></strong><span>Skor kepercayaan</span></div></div>
+<div class="riskbar" aria-hidden="true"><div id="risk-fill"></div></div>
+<dl class="detail-grid"><div><dt>Domain ASCII / Punycode</dt><dd id="hostname"></dd></div><div><dt>Bentuk Unicode</dt><dd id="decoded"></dd></div><div><dt>Penggunaan Punycode</dt><dd id="punycode-status"></dd></div><div><dt>Penyamaran karakter</dt><dd id="homograph"></dd></div></dl>
+<div class="interpretation"><b>Ringkasan</b><p id="interpretation"></p></div>
+<div id="homograph-alert" class="alert hidden"><b>Penyamaran karakter terdeteksi</b><p id="homograph-reason"></p></div>
+<details class="more-details"><summary>Detail analisis &amp; penjelasan skor</summary><p id="score-explanation"></p><dl class="detail-grid"><div><dt>Skrip Unicode</dt><dd id="unicode-scripts"></dd></div><div><dt>Indikator tautan</dt><dd id="url-indicators"></dd></div><div><dt>Model analisis</dt><dd id="active-model"></dd></div></dl></details>
+</div></section></div>
+<p class="page-note">Skor 0-100%: semakin tinggi, semakin rendah indikasi phishing. Hasil bukan jaminan keamanan situs.</p>
+</main>
+<dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-heading"><h2 id="help-title">Panduan PunySos</h2><form method="dialog"><button class="secondary" type="submit" aria-label="Tutup panduan">Tutup</button></form></div>
+    <section class="usage-guide" aria-labelledby="usage-title">
+      <p class="eyebrow">PAHAMI TAUTAN SEBELUM MEMBUKANYA</p>
+      <h2 id="usage-title">Cara Menggunakan Pemeriksa Tautan Phishing</h2>
+      <p class="input-help">Dari tautan yang mencurigakan menjadi informasi yang bisa Anda periksa.</p>
+      <div class="guide">
+        <article><span class="guide-number">01</span><h3>Tempel alamat</h3><p>Salin URL lengkap atau domain. Anda dapat memakai bentuk <code>xn--</code> maupun karakter Unicode.</p><small>Contoh: xn--pple-43d.com</small></article>
+        <article><span class="guide-number">02</span><h3>Periksa polanya</h3><p>Tekan <b>Analisis tautan</b>. Sistem memeriksa pola URL dan karakter yang berpotensi menyamarkan domain.</p><small>Kenali pola, bukan sekadar tampilannya.</small></article>
+        <article><span class="guide-number">03</span><h3>Pahami hasilnya</h3><p>Baca kesimpulan, bandingkan bentuk domain, lalu perhatikan skor dan alasan pemeriksaannya.</p><small>Verifikasi alamat sebelum berbagi data.</small></article>
       </div>
     </section>
-    <section class="guide" aria-label="Panduan pemeriksaan">
-      <article><span class="guide-number">01</span><h3>Masukkan tautan</h3><p>Salin URL yang ingin Anda periksa ke kolom analisis.</p></article>
-      <article><span class="guide-number">02</span><h3>Kenali indikasinya</h3><p>Lihat hasil klasifikasi, pola mencurigakan, dan penyamaran karakter.</p></article>
-      <article><span class="guide-number">03</span><h3>Verifikasi sebelum percaya</h3><p>Pastikan alamat situs sesuai sebelum memasukkan informasi pribadi.</p></article>
+    <section class="domain-demo" aria-labelledby="demo-title"><div><p class="eyebrow">CONTOH PENYAMARAN KARAKTER</p><h2 id="demo-title">Terlihat seperti apple.com?</h2><p>Bentuk Unicode di bawah memakai huruf <b>a Cyrillic</b>, bukan huruf a Latin.</p></div><div class="domain-pair"><div><span>Punycode</span><code>xn--pple-43d.com</code></div><span class="convert-arrow" aria-hidden="true">&#8594;</span><div><span>Unicode</span><code><mark>&#1072;</mark>pple.com</code></div></div><p class="demo-note">Contoh ini menunjukkan kemiripan visual. Domain internasional yang sah juga dapat menggunakan Punycode.</p></section>
+    <section class="result-guide" aria-label="Penjelasan hasil pemeriksaan">
+      <article class="verdict-guide"><p class="eyebrow">MEMBACA KEPUTUSAN</p><h2>Kesimpulan Pemeriksaan</h2><p>Hasil menggabungkan model klasifikasi dan aturan pemeriksaan domain.</p><div class="verdict-example suspicious"><b>Terindikasi phishing</b><p>Pola URL atau penyamaran karakter memicu peringatan. Periksa alamat melalui kanal resmi sebelum melanjutkan.</p></div><div class="verdict-example likely-safe"><b>Cenderung sah</b><p>Hasil mengarah pada domain yang sah. Tetap cocokkan alamat dan konteks tautan sebelum memasukkan data.</p></div></article>
+      <article class="score-guide"><p class="eyebrow">MEMBACA NILAI</p><h2>Skor Kepercayaan <span>0&ndash;100%</span></h2><p>Semakin tinggi nilainya, semakin rendah indikasi phishing menurut sistem.</p><div class="score-spectrum" aria-hidden="true"></div><div class="scale-labels"><span><b>0%</b>Indikasi lebih kuat</span><span><b>100%</b>Indikasi lebih rendah</span></div><div class="score-example"><span>Contoh perhitungan</span><strong>100% &minus; 80% = 20%</strong><p>Skor phishing 80% menjadi skor kepercayaan 20%.</p></div><p class="score-note">Skor bukan persentase kepastian, ukuran reputasi, atau jaminan situs aman. Baca bersama alasan pemeriksaan.</p></article>
     </section>
-    <details class="reading-guide"><summary>Cara membaca hasil analisis</summary><p>Ambang keputusan model adalah 48%, berdasarkan pemilihan pada data validasi. Skor model di bawah ambang cenderung legitimate; skor yang mencapai atau melebihi ambang terindikasi phishing.</p><p>Skor sistem dapat disesuaikan oleh aturan penyamaran karakter dan daftar domain resmi. Hasil merupakan indikasi awal, bukan jaminan keamanan suatu situs.</p></details>
-  </main>
-  <footer><strong>PunySos</strong><span>Lebih teliti pada tautan, lebih bijak menjaga informasi.</span></footer>
-</body>
-</html>
+</dialog>
+</body></html>

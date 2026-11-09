@@ -6,16 +6,6 @@ const loading = document.querySelector("#loading-status");
 const resultBox = document.querySelector("#result");
 const emptyBox = document.querySelector("#result-empty");
 
-async function healthCheck() {
-  try {
-    const response = await fetch("/api/health");
-    if (!response.ok) throw new Error();
-    document.querySelector("#status-dot").classList.add("ready");
-    document.querySelector("#server-label").textContent = "Siap menganalisis";
-  } catch {
-    document.querySelector("#server-label").textContent = "Layanan belum terhubung";
-  }
-}
 
 document.querySelectorAll("[data-example]").forEach(button => {
   button.addEventListener("click", () => {
@@ -54,6 +44,7 @@ form.addEventListener("submit", async event => {
     if (!response.ok) throw new Error(result.error || "Analisis gagal. Silakan coba kembali.");
     showResult(result);
   } catch (error) {
+    resultBox.classList.add("hidden");
     errorBox.textContent = error.name === "AbortError"
       ? "Analisis terlalu lama. Silakan coba kembali."
       : error instanceof TypeError ? "Tidak dapat menghubungi layanan. Pastikan server berjalan, lalu coba kembali." : error.message;
@@ -77,13 +68,19 @@ const indicatorLabels = {
 };
 
 function showResult(result) {
-  resultBox.classList.remove("hidden");
   resultBox.classList.toggle("risky", result.prediction === "phishing");
-  document.querySelector("#prediction").textContent = result.prediction === "phishing" ? "Terindikasi phishing" : "Cenderung legitimate";
-  document.querySelector("#probability").textContent = `${(result.probability * 100).toLocaleString("id-ID", {minimumFractionDigits: 2, maximumFractionDigits: 2})}%`;
-  document.querySelector("#risk-fill").style.width = `${Math.max(0, Math.min(100, result.probability * 100))}%`;
+  document.querySelector("#prediction").textContent = result.prediction === "phishing" ? "Terindikasi phishing" : "Cenderung sah";
+  const trustScore = Math.max(0, Math.min(100, (1 - result.probability) * 100));
+  document.querySelector("#trust-score").textContent = `${trustScore.toLocaleString("id-ID", {minimumFractionDigits: 2, maximumFractionDigits: 2})}%`;
+  document.querySelector("#risk-fill").style.width = `${trustScore}%`;
   for (const [id, value] of Object.entries({
     hostname: result.hostname, decoded: result.decoded_domain,
+    "punycode-status": result.punycode ? "Menggunakan Punycode (xn--)" : "Tidak menggunakan Punycode",
+    "score-explanation": result.homograph
+      ? "Skor kepercayaan dibatasi hingga maksimal 1% oleh aturan penyamaran karakter. Nilai ini mencakup keputusan aturan sistem."
+      : result.official_domain
+        ? "Skor kepercayaan menjadi minimal 99% karena domain cocok dengan daftar domain resmi sistem. Kecocokan ini tidak menjamin seluruh isi situs aman."
+        : "Skor kepercayaan dihitung dari 100% dikurangi skor phishing model dalam persen. Semakin tinggi skor, semakin rendah indikasi phishing; bukan jaminan keamanan.",
     "active-model": result.model, homograph: result.homograph ? "Terdeteksi" : "Tidak terdeteksi",
     "unicode-scripts": result.scripts?.length ? result.scripts.join(", ") : "Tidak teridentifikasi",
     "url-indicators": result.url_indicators?.length ? result.url_indicators.map(value => {
@@ -94,6 +91,11 @@ function showResult(result) {
     "homograph-reason": (result.homograph_reasons || []).join(" \u00b7 ")
   })) document.getElementById(id).textContent = value;
   document.querySelector("#homograph-alert").classList.toggle("hidden", !result.homograph);
+  emptyBox.classList.add("hidden");
+  resultBox.classList.remove("hidden");
 }
 
-healthCheck();
+
+
+const helpDialog = document.querySelector("#help-dialog");
+document.querySelector("#open-help").addEventListener("click", () => helpDialog.showModal());
