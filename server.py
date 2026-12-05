@@ -63,8 +63,7 @@ def prepare_url(value: str) -> str:
         pass
     if "@" in parsed.netloc:
         tokens.append("__at_symbol__")
-    if host.count(".") >= 3:
-        tokens.append("__many_subdomains__")
+    # The many-subdomains token is disabled for inference; retain the full URL.
     if len(raw) >= 75:
         tokens.append("__long_url__")
     if host.startswith("xn--") or ".xn--" in host:
@@ -173,10 +172,15 @@ def predict(value: str) -> dict:
     )
     unicode_hostname = normalize_host(value)
     hostname = encode_idn(unicode_hostname)
-    is_punycode = any(label.startswith("xn--") for label in hostname.split("."))
+    # Inspect the submitted hostname before Unicode normalization / IDNA conversion.
+    raw_value = value.strip()
+    input_hostname = (urlsplit(raw_value if "://" in raw_value else f"https://{raw_value}").hostname or "").rstrip(".")
+    input_punycode = any(label.lower().startswith("xn--") for label in input_hostname.split("."))
+    input_unicode = any(not char.isascii() for char in input_hostname)
     probability = model_probability(value)
     homograph = homograph_analysis(hostname)
-    indicators = url_indicators(value)
+    detected_indicators = url_indicators(value)
+    indicators = [item for item in detected_indicators if item != "__many_subdomains__"]
     if had_fullwidth:
         first_label = unicode_hostname.split(".")[0]
         if first_label in PROTECTED_BRANDS:
@@ -184,6 +188,8 @@ def predict(value: str) -> dict:
                 f"Karakter fullwidth menyamarkan merek '{first_label}'"
             )
             homograph["is_homograph"] = True
+
+    raw_model_probability = probability
 
     # Conservative application policy: a confirmed protected-brand homograph is
     # phishing regardless of the statistical model score.
@@ -199,7 +205,10 @@ def predict(value: str) -> dict:
         "input": value,
         "hostname": hostname,
         "decoded_domain": homograph["decoded_domain"],
-        "punycode": is_punycode,
+        "punycode": input_punycode,
+        "input_hostname": input_hostname,
+        "input_unicode": input_unicode,
+        "model_probability": raw_model_probability,
         "homograph": homograph["is_homograph"],
         "homograph_reasons": homograph["reasons"],
         "scripts": homograph["scripts"],
@@ -207,6 +216,7 @@ def predict(value: str) -> dict:
         "url_indicators": indicators,
         "official_domain": official_exact,
         "probability": probability,
+        "score_adjusted": probability != raw_model_probability,
         "prediction": "phishing" if phishing else "legitimate",
         "interpretation": (
             "Hostname cocok persis dengan domain resmi yang dilindungi; "

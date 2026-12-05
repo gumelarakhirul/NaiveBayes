@@ -61,7 +61,7 @@ form.addEventListener("submit", async event => {
 
 const indicatorLabels = {
   host_ip: "Alamat IP sebagai host", at_symbol: "Simbol @ pada alamat",
-  many_subdomains: "Subdomain berlapis", long_url: "URL panjang",
+  long_url: "URL panjang",
   punycode: "Domain Punycode", plain_http: "Menggunakan HTTP",
   suspicious_path: "Kata sensitif pada jalur URL", percent_encoding: "Karakter tersandi pada URL",
   unusual_port: "Port tidak umum", invalid_port: "Port tidak valid"
@@ -70,20 +70,25 @@ const indicatorLabels = {
 function showResult(result) {
   resultBox.classList.toggle("risky", result.prediction === "phishing");
   document.querySelector("#prediction").textContent = result.prediction === "phishing" ? "Terindikasi phishing" : "Cenderung sah";
-  const trustScore = Math.max(0, Math.min(100, (1 - result.probability) * 100));
-  document.querySelector("#trust-score").textContent = `${trustScore.toLocaleString("id-ID", {minimumFractionDigits: 2, maximumFractionDigits: 2})}%`;
-  document.querySelector("#risk-fill").style.width = `${trustScore}%`;
+  const hasScore = typeof result.probability === "number" && Number.isFinite(result.probability);
+  const trustScore = hasScore ? Math.max(0, Math.min(100, (1 - result.probability) * 100)) : null;
+  const visibleIndicators = (result.url_indicators || []).filter(value => value !== "__many_subdomains__");
+  document.querySelector("#trust-score").textContent = hasScore ? `${trustScore.toLocaleString("id-ID", {minimumFractionDigits: 2, maximumFractionDigits: 2})}%` : "\u2014";
+  document.querySelector("#risk-fill").style.width = `${trustScore ?? 0}%`;
   for (const [id, value] of Object.entries({
     hostname: result.hostname, decoded: result.decoded_domain,
-    "punycode-status": result.punycode ? "Menggunakan Punycode (xn--)" : "Tidak menggunakan Punycode",
-    "score-explanation": result.homograph
+    "punycode-status": result.punycode ? "Terindikasi pada input (xn--)" : "Tidak terindikasi pada input",
+    "unicode-status": result.input_unicode ? "Terindikasi pada input" : "Tidak terindikasi pada input",
+    "score-explanation": !hasScore
+      ? "Skor model tidak tersedia."
+      : result.homograph
       ? "Skor kepercayaan dibatasi hingga maksimal 1% oleh aturan penyamaran karakter. Nilai ini mencakup keputusan aturan sistem."
       : result.official_domain
         ? "Skor kepercayaan menjadi minimal 99% karena domain cocok dengan daftar domain resmi sistem. Kecocokan ini tidak menjamin seluruh isi situs aman."
-        : "Skor kepercayaan dihitung dari 100% dikurangi skor phishing model dalam persen. Semakin tinggi skor, semakin rendah indikasi phishing; bukan jaminan keamanan.",
-    "active-model": result.model, homograph: result.homograph ? "Terdeteksi" : "Tidak terdeteksi",
+        : "Token indikator subdomain berlapis dinonaktifkan. Skor kepercayaan dihitung dari 100% dikurangi skor phishing model dalam persen. Semakin tinggi skor, semakin rendah indikasi phishing; bukan jaminan keamanan.",
+    "active-model": result.model,
     "unicode-scripts": result.scripts?.length ? result.scripts.join(", ") : "Tidak teridentifikasi",
-    "url-indicators": result.url_indicators?.length ? result.url_indicators.map(value => {
+    "url-indicators": visibleIndicators.length ? visibleIndicators.map(value => {
       const key = value.replaceAll("__", "");
       return indicatorLabels[key] || key.replaceAll("_", " ");
     }).join(", ") : "Tidak ada indikator struktural",

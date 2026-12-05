@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PunySos - Pemeriksa Domain Punycode</title><link rel="stylesheet" href="styles.css?v=percent-1"><script src="app.js?v=percent-1" defer></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PunySos - Pemeriksa Domain Punycode</title><link rel="stylesheet" href="styles.css?v=model-score-3"><script src="app.js?v=model-score-3" defer></script></head>
 <body>
 <header class="topbar"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true">P</span>PunySos</a><div class="header-actions"><button id="open-help" class="secondary" type="button">Panduan</button></div></header>
 <main id="predict">
@@ -16,7 +16,7 @@
 <div id="result" class="result hidden" aria-live="polite" aria-atomic="true">
 <div class="verdict"><div><p class="eyebrow">02 / KESIMPULAN PEMERIKSAAN</p><h2 id="prediction"></h2></div><div class="risk-score"><strong id="trust-score"></strong><span>Skor kepercayaan</span></div></div>
 <div class="riskbar" aria-hidden="true"><div id="risk-fill"></div></div>
-<dl class="detail-grid"><div><dt>Domain ASCII / Punycode</dt><dd id="hostname"></dd></div><div><dt>Bentuk Unicode</dt><dd id="decoded"></dd></div><div><dt>Penggunaan Punycode</dt><dd id="punycode-status"></dd></div><div><dt>Penyamaran karakter</dt><dd id="homograph"></dd></div></dl>
+<dl class="detail-grid"><div><dt>Domain ASCII / Punycode (hasil konversi)</dt><dd id="hostname"></dd></div><div><dt>Bentuk Unicode (hasil konversi)</dt><dd id="decoded"></dd></div><div><dt>Punycode pada input</dt><dd id="punycode-status"></dd></div><div><dt>Unicode pada input</dt><dd id="unicode-status"></dd></div></dl>
 <div class="interpretation"><b>Ringkasan</b><p id="interpretation"></p></div>
 <div id="homograph-alert" class="alert hidden"><b>Penyamaran karakter terdeteksi</b><p id="homograph-reason"></p></div>
 <details class="more-details"><summary>Detail analisis &amp; penjelasan skor</summary><p id="score-explanation"></p><dl class="detail-grid"><div><dt>Skrip Unicode</dt><dd id="unicode-scripts"></dd></div><div><dt>Indikator tautan</dt><dd id="url-indicators"></dd></div><div><dt>Model analisis</dt><dd id="active-model"></dd></div></dl></details>
